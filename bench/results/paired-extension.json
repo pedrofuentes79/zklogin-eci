@@ -1,0 +1,99 @@
+{
+  "label": "paired-extension",
+  "generated_utc": "2026-08-01T16:49:21Z",
+  "host": {
+    "platform": "Linux-7.0.10-arch1-1-x86_64-with-glibc2.43",
+    "processor": "x86_64",
+    "logical_cpus": 12,
+    "python": "3.14.5",
+    "cpu_model": "AMD Ryzen 5 2600 Six-Core Processor",
+    "mem_total_gb": 15.56,
+    "circom": "circom compiler 2.2.3",
+    "node": "v24.12.0"
+  },
+  "reps": 3,
+  "artefact_bytes": {
+    "proof_snarkjs.json": 806,
+    "proof_rapidsnark.json": 708,
+    "public_snarkjs.json": 83
+  },
+  "results": [
+    {
+      "stage": "witness",
+      "backend": "snarkjs-wasm",
+      "cmd": [
+        "node",
+        "build/ext/zkLoginDomain_js/generate_witness.js",
+        "build/ext/zkLoginDomain_js/zkLoginDomain.wasm",
+        "inputs/synthetic-domain.json",
+        "build/ext/witness.wtns"
+      ],
+      "n": 3,
+      "mean_s": 5.419185487999736,
+      "min_s": 5.328180500000599,
+      "max_s": 5.494145860000572,
+      "peak_rss_mb": 368.08203125,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.0841379667978723
+    },
+    {
+      "stage": "prove",
+      "backend": "snarkjs-node",
+      "cmd": [
+        "npx",
+        "snarkjs",
+        "groth16",
+        "prove",
+        "build/ext/zkLoginDomain_0000.zkey",
+        "build/ext/witness.wtns",
+        "build/ext/proof_snarkjs.json",
+        "build/ext/public_snarkjs.json"
+      ],
+      "n": 3,
+      "mean_s": 37.52743637466725,
+      "min_s": 36.33362696699987,
+      "max_s": 39.114812673000415,
+      "peak_rss_mb": 8710.48046875,
+      "exceeds_wasm32_limit": true,
+      "stdev_s": 1.431754048671307
+    },
+    {
+      "stage": "prove",
+      "backend": "rapidsnark-native",
+      "cmd": [
+        "rapidsnark/package/bin/prover",
+        "build/ext/zkLoginDomain_0000.zkey",
+        "build/ext/witness.wtns",
+        "build/ext/proof_rapidsnark.json",
+        "build/ext/public_rapidsnark.json"
+      ],
+      "n": 3,
+      "mean_s": 5.0907107826666715,
+      "min_s": 5.069335615000455,
+      "max_s": 5.13219562499944,
+      "peak_rss_mb": 981.95703125,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.03593249887864834
+    },
+    {
+      "stage": "verify",
+      "backend": "snarkjs-node",
+      "cmd": [
+        "npx",
+        "snarkjs",
+        "groth16",
+        "verify",
+        "build/ext/verification_key.json",
+        "build/ext/public_snarkjs.json",
+        "build/ext/proof_snarkjs.json"
+      ],
+      "n": 3,
+      "mean_s": 0.714514232333992,
+      "min_s": 0.7073346640027012,
+      "max_s": 0.723147221000545,
+      "peak_rss_mb": 223.72265625,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.008005845533466746
+    }
+  ]
+}

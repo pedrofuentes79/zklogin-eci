@@ -1,0 +1,44 @@
+# Large cryptographic artifacts — reproducible via scripts/fetch-artifacts.sh
+*.ptau
+official/*.zkey
+build/
+node_modules/
+
+# Compiled circuit outputs
+*.r1cs
+*.sym
+*.wtns
+*.zkey
+*.wasm
+*_js/
+*_cpp/
+verification_key.json
+
+# Python (the benchmarking harness in bench/)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Proofs and witnesses produced during benchmarking
+proof.json
+public.json
+
+# Real Google tokens and anything derived from them. These identify a real
+# person (email, Google subject id) and are bearer credentials until they
+# expire. Never commit.
+real-jwt/
+
+# OAuth client credentials used by scripts/real-jwt.js
+.env
+.env.*
+!.env.example
+
+# Reference documents kept locally but not redistributed: the course assignment
+# is the lecturer's material, and the paper is linked from the README instead.
+*.docx
+*.epub
+zkLogin-CCS2024.pdf
+
+# Keep these
+!official/zkLogin-main.vkey

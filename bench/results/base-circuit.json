@@ -1,0 +1,115 @@
+{
+  "label": "base-circuit",
+  "generated_utc": "2026-08-01T15:06:47Z",
+  "host": {
+    "platform": "Linux-7.0.10-arch1-1-x86_64-with-glibc2.43",
+    "processor": "x86_64",
+    "logical_cpus": 12,
+    "python": "3.14.5",
+    "cpu_model": "AMD Ryzen 5 2600 Six-Core Processor",
+    "mem_total_gb": 15.56,
+    "circom": "circom compiler 2.2.3",
+    "node": "v24.12.0"
+  },
+  "reps": 3,
+  "artefact_bytes": {
+    "proof_snarkjs.json": 803,
+    "proof_rapidsnark.json": 707,
+    "public_snarkjs.json": 84
+  },
+  "results": [
+    {
+      "stage": "witness",
+      "backend": "snarkjs-wasm",
+      "cmd": [
+        "node",
+        "build/zkLogin_js/generate_witness.js",
+        "build/zkLogin_js/zkLogin.wasm",
+        "inputs/synthetic.json",
+        "build/witness.wtns"
+      ],
+      "n": 3,
+      "mean_s": 5.236317920666504,
+      "min_s": 5.1954409280006075,
+      "max_s": 5.30186703399886,
+      "peak_rss_mb": 368.93359375,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.05734251619107021
+    },
+    {
+      "stage": "witness",
+      "backend": "circom-cpp",
+      "cmd": [
+        "build/zkLogin_cpp/zkLogin",
+        "inputs/synthetic.json",
+        "build/witness_cpp.wtns"
+      ],
+      "n": 3,
+      "mean_s": 0.6961795926666431,
+      "min_s": 0.695591310999589,
+      "max_s": 0.6972234959994239,
+      "peak_rss_mb": 251.421875,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.0009064768585745913
+    },
+    {
+      "stage": "prove",
+      "backend": "snarkjs-node",
+      "cmd": [
+        "npx",
+        "snarkjs",
+        "groth16",
+        "prove",
+        "build/zkLogin_0000.zkey",
+        "build/witness.wtns",
+        "build/proof_snarkjs.json",
+        "build/public_snarkjs.json"
+      ],
+      "n": 3,
+      "mean_s": 35.78807661366712,
+      "min_s": 35.6744783990016,
+      "max_s": 35.88357372000064,
+      "peak_rss_mb": 8907.96484375,
+      "exceeds_wasm32_limit": true,
+      "stdev_s": 0.10571637010443564
+    },
+    {
+      "stage": "prove",
+      "backend": "rapidsnark-native",
+      "cmd": [
+        "rapidsnark/package/bin/prover",
+        "build/zkLogin_0000.zkey",
+        "build/witness.wtns",
+        "build/proof_rapidsnark.json",
+        "build/public_rapidsnark.json"
+      ],
+      "n": 3,
+      "mean_s": 4.822226968333173,
+      "min_s": 4.765182770999672,
+      "max_s": 4.900832101999185,
+      "peak_rss_mb": 979.17578125,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.0703479973546141
+    },
+    {
+      "stage": "verify",
+      "backend": "snarkjs-node",
+      "cmd": [
+        "npx",
+        "snarkjs",
+        "groth16",
+        "verify",
+        "build/verification_key.json",
+        "build/public_snarkjs.json",
+        "build/proof_snarkjs.json"
+      ],
+      "n": 3,
+      "mean_s": 0.6802841053334608,
+      "min_s": 0.6704176310013281,
+      "max_s": 0.6904092969998601,
+      "peak_rss_mb": 222.38671875,
+      "exceeds_wasm32_limit": false,
+      "stdev_s": 0.009998343780021885
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  encoder:
+    name: Encoder conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci || npm install
+      # Verifies our JWT -> circuit-input encoder against a fixture known to
+      # satisfy the circuit, and regenerates the synthetic token from scratch.
+      # Needs no circuit artefacts, so it runs in seconds.
+      - name: Encoder matches known-good fixture
+        run: node --test "test/encoder-groundtruth.test.js"
+      - name: Synthetic JWT generation is reproducible
+        run: |
+          node scripts/make-synthetic-jwt.js --out /tmp/a.json
+          node scripts/make-synthetic-jwt.js --out /tmp/b.json
+          # The RSA key is fresh each run, so signature/modulus differ by design;
+          # everything derived from the JWT body must not.
+          node -e '
+            const a = require("/tmp/a.json"), b = require("/tmp/b.json");
+            const volatile = new Set(["signature", "modulus", "all_inputs_hash"]);
+            for (const k of Object.keys(a)) {
+              if (volatile.has(k)) continue;
+              if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) {
+                console.error(`nondeterministic signal: ${k}`);
+                process.exit(1);
+              }
+            }
+            console.log("all non-key-derived signals stable");
+          '
+
+  soundness:
+    name: Completeness and soundness
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci || npm install
+
+      - name: Install circom
+        run: |
+          curl -sSL -o /usr/local/bin/circom \
+            https://github.com/iden3/circom/releases/download/v2.2.3/circom-linux-amd64
+          chmod +x /usr/local/bin/circom
+          circom --version
+
+      # The vendored circuit must not drift: this regenerates the extension patch
+      # and fails if anything outside it changed.
+      - name: Extension patch is unchanged
+        run: bash scripts/check-ext-diff.sh
+
+      # The soundness tests assert that tampered witnesses have no satisfying
+      # assignment. That needs only the compiled WASM witness calculator -- no
+      # proving key, so no 2.4 GB powers-of-tau download on CI.
+      - name: Compile both circuits
+        run: bash scripts/build.sh
+
+      - name: Generate synthetic inputs
+        run: |
+          node scripts/make-synthetic-jwt.js --out inputs/synthetic.json
+          node scripts/make-synthetic-jwt.js --domain "@example.org" \
+               --local user --out inputs/synthetic-domain.json
+
+      # Completeness-with-proof and the cross-statement check self-skip when no
+      # zkey is present; every witness-rejection case runs here.
+      - name: Soundness — base circuit and extension
+        run: |
+          node --test "test/soundness.test.js" "test/domain.test.js" 2>&1 | tee /tmp/out.txt
+          if grep -qE '^. pass 0$' /tmp/out.txt; then
+            echo "no soundness assertions actually executed" >&2
+            exit 1
+          fi

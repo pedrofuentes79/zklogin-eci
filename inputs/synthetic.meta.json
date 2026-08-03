@@ -1,0 +1,21 @@
+{
+  "note": "Synthetic token for benchmarking. Not issued by Google, signs nothing real, and grants no access. The signing key is generated fresh on every run and is deliberately not recorded here — publishing a key labelled \"private\" trips secret scanners for no benefit, and re-running this script regenerates everything.",
+  "jwt": "eyJhbGciOiJSUzI1NiIsImtpZCI6InN5bnRoZXRpYy1rZXktZm9yLWJlbmNobWFya2luZy1vbmx5IiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhenAiOiI1NjA2MjkzNjU1MTctbXQ5ajlhcmZsY2dpMzVpOGhwb3B0cjY2cWdvMWxtZm0uYXBwcy5nb29nbGV1c2VyY29udGVudC5jb20iLCJhdWQiOiI1NjA2MjkzNjU1MTctbXQ5ajlhcmZsY2dpMzVpOGhwb3B0cjY2cWdvMWxtZm0uYXBwcy5nb29nbGV1c2VyY29udGVudC5jb20iLCJzdWIiOiIxMTExNDA0NjE1MzAyNDYxNjQ1MjYiLCJub25jZSI6IjVETFFLdWVwVjVTQjNFeldva09qRjUzamRfQSIsIm5iZiI6MTcyNDcyNTM1MiwiaWF0IjoxNzI0NzI1NjUyLCJleHAiOjE3MjQ3MjkyNTIsImp0aSI6ImYxMmZiNDA3NGEzYjZiYzllZWJjNmIzM2VlNTcxOGFiZDkzZWM3MmIifQ.BEvoEfHF8n-ZlB7MOQZTYrJVWVd6KDoJ8M-9XtyCG_eW-1RIblRpd09Pt1eeGp36edWA7P69F9LnFSzY3ret0y54_kZTZPLcR1muDgKa1joKVd5JbrL5DJuIAfmCVf3eJqVtnCCA9cAoUWQPZvIGy9BgjO4EI893DLvTo6yZCzusdfqjLVSVAi3S6Cyd1wXOaUBe8dK0ttewICe-i40sdSuextdUGwD3cixRpTgVc6Vykc0yjON1jQpeMNRywO7OrCBrteJZCjO80iXqfNf7suTibjcHApHAY68yXrvaZ1mYAoUzDp6TQPDeu0vID7jqWNc_tmg3-m6dIVbax0nq9Q",
+  "header": {
+    "alg": "RS256",
+    "kid": "synthetic-key-for-benchmarking-only",
+    "typ": "JWT"
+  },
+  "payload": {
+    "iss": "https://accounts.google.com",
+    "azp": "560629365517-mt9j9arflcgi35i8hpoptr66qgo1lmfm.apps.googleusercontent.com",
+    "aud": "560629365517-mt9j9arflcgi35i8hpoptr66qgo1lmfm.apps.googleusercontent.com",
+    "sub": "111140461530246164526",
+    "nonce": "5DLQKuepV5SB3EzWokOjF53jd_A",
+    "nbf": 1724725352,
+    "iat": 1724725652,
+    "exp": 1724729252,
+    "jti": "f12fb4074a3b6bc9eebc6b33ee5718abd93ec72b"
+  },
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1onr+W3oI9KgckGrIhn3\nirvoolAMJnUl6XIg6ken6vqn5q+baBVeNeyE01OtWo3WHOA+stLPHGxvlykTeRKQ\nXhJGzskRe+rGpdJ6l/1ExuulCcClFdtCt6h9T/ZVkqwVvaP9ZnpDhm6hBGPzN5nA\nZYU61EBzuGUk+VPb9p+i/jYvixIT235ngVpMAddXrX8Y4F+02AJKdlUCCwzXjEM+\n9Tn+mr1hin8jZEzrjgg7NBQ/BZCQaZmKBDE9X5wdLtk6kMT/c/WJnaTrmjy/qOYQ\nEDxoMpfQFoQtYAtdcOMj9CMfALcHaZNJtcHPcoqrxNmuh2YKMnWl3+Qc6OiiVtKt\n0QIDAQAB\n-----END PUBLIC KEY-----\n"
+}

@@ -1,0 +1,18 @@
+{
+  "name": "zklogin-local-proving",
+  "version": "0.1.0",
+  "description": "Measuring whether zkLogin's centralised ZK proving service is necessary, by benchmarking local proof generation across backends",
+  "license": "GPL-3.0",
+  "private": true,
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "setup": "bash scripts/setup.sh",
+    "check-ext": "bash scripts/check-ext-diff.sh",
+    "test": "node --test \"test/*.test.js\""
+  },
+  "dependencies": {
+    "circomlib": "^2.0.5",
+    "circomlibjs": "^0.1.7",
+    "snarkjs": "^0.7.6"
+  }
+}

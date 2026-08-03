@@ -1,0 +1,108 @@
+--- circuits/zkLoginMain.circom
++++ circuits-ext/zkLoginDomainMain.circom
+@@ -6,8 +6,39 @@
+ include "helpers/hasher.circom";
+ include "helpers/jwtchecks.circom";
+ include "helpers/rsa/rsa.circom";
++include "domain.circom"; // [EXT]
+ 
+ /**
++zkLoginDomain circuit
++
++  ===================================================================
++  DERIVED FILE. This is circuits/zkLoginMain.circom (vendored, Mysten
++  Labs, GPL-3.0) with our extension applied. Every change is marked
++  [EXT]; scripts/check-ext-diff.sh asserts that nothing else differs
++  from the vendored original.
++  ===================================================================
++
++[EXT] Extension: domain-bound credentials.
++
++zkLogin proves "I hold a valid JWT, and my address is X". It says nothing about
++*who* X is. This variant additionally proves "...and my provider-verified email
++is at domain D", revealing D but never the email.
++
++That turns any Google Workspace domain into an issuer of anonymous credentials
++with no cooperation from the provider: a university can be shown to have issued
++you an account without learning, or revealing, which account.
++
++Three things make it sound rather than decorative:
++  1. kc_name is pinned to "email", so the predicate applies to the claim we
++     think it does, and the existing email_verified check is in force.
++  2. The domain carries a leading '@', anchoring the suffix to a domain
++     boundary ("uba.ar" alone would also match "evil-uba.ar").
++  3. domain_F is folded into all_inputs_hash. Without this the domain would be
++     unauthenticated and a proof for @gmail.com could be re-presented as
++     @uba.ar -- the entire claim would be vacuous.
++
++Original header follows.
++
+ zkLogin circuit
+ 
+ Terminology: An "unsigned JWT" is a byte array of the form: header || '.' || payload.
+@@ -74,9 +105,10 @@
+ is used to derive a user's address seed. So using a different key 
+ claim name will just result in a different address.
+ */
+-template zkLogin(maxHeaderLen, maxPaddedUnsignedJWTLen,
++template zkLoginDomain(maxHeaderLen, maxPaddedUnsignedJWTLen,
+                  maxKCNameLen, maxKCValueLen, maxExtKCLen,
+-                 maxAudValueLen, maxWhiteSpaceLen, maxExtIssLength) {
++                 maxAudValueLen, maxWhiteSpaceLen, maxExtIssLength,
++                 maxDomainLen) { // [EXT] maxDomainLen
+     var inWidth = 8; // input is in bytes
+     var inCount = maxPaddedUnsignedJWTLen;
+ 
+@@ -194,6 +226,28 @@
+     signal kc_value_F <== HashBytesToField(maxKCValueLen)(kc_value);
+ 
+     /**
++    [EXT] 4b. Domain binding.
++
++    kc_name is pinned to "email" so that kc_value is the address the provider
++    verified, then the domain suffix is checked against it. kc_value_length
++    counts the surrounding quotes, which QuoteRemover has already stripped, so
++    the email itself is two bytes shorter.
++    **/
++    signal input domain[maxDomainLen];
++    signal input domain_length;
++
++    EmailClaimNameChecker(maxKCNameLen)(kc_name, kc_name_length - 2);
++
++    DomainSuffixChecker(maxKCValueLen, maxDomainLen)(
++        email <== kc_value,
++        email_length <== kc_value_length - 2,
++        domain <== domain,
++        domain_length <== domain_length
++    );
++
++    signal domain_F <== HashBytesToField(maxDomainLen)(domain);
++
++    /**
+      5. Checks on extended_nonce
+         a) Is it in the JWT payload? 
+         b) Calculate nonce from public key, epoch, and randomness
+@@ -378,7 +432,11 @@
+         need to be given to the verifier along with ZK proof.
+     **/
+     signal input all_inputs_hash;
+-    signal all_inputs_hash_actual <== Hasher(8)([
++    // [EXT] Hasher(8) -> Hasher(9), with domain_F appended. This is the change
++    // that makes the domain claim mean anything: it is now covered by the sole
++    // public input, so a verifier checking all_inputs_hash is also checking
++    // which domain was asserted.
++    signal all_inputs_hash_actual <== Hasher(9)([
+         eph_public_key[0],
+         eph_public_key[1],
+         address_seed,
+@@ -386,7 +444,8 @@
+         iss_b64_F,
+         iss_index_in_payload_mod_4,
+         header_F,
+-        modulus_F
++        modulus_F,
++        domain_F // [EXT]
+     ]);
+     all_inputs_hash === all_inputs_hash_actual;
+ }
+\ No newline at end of file
