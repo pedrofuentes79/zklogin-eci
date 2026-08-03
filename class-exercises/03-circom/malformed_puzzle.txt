@@ -1,0 +1,23 @@
+Exercise 3)a)
+
+Q: puzzle is public and never range-checked. What if puzzle[i][j] = 15? Can a prover still get an accepting proof?
+A: No. No proof exists. This is due to both conditions: consistency constraint + range check. S_{ij} cannot be in outside 1...9 range for all i,j. And P_{ij} * (P_{ij} - S_{ij}) = 0, for P_{ij} != 0. Then, if P_{ij} = 15, S_{ij} would need to be 15 for that to hold.
+
+
+SOUNDNESS
+---------
+Soundness = you cannot prove something FALSE.
+Here the claim "this puzzle has a solution" is false. No witness exists, so no proof exists.
+
+A real soundness break would be the opposite: someone builds a proof for
+a puzzle with no solution, or for a grid with a repeated number in a row.
+
+Exercise 3)b)
+(b) The puzzle appears in clear in public.json, so the verifier could check its well-formedness outside the circuit, for free. When is it worth paying constraints to check it inside the circuit instead? (Think of a smart-contract verifier that nobody remembered to make check its inputs.) This circuit/application boundary is where many real-world ZK bugs live.
+
+For this circuit, it's not worth checking well-formedness, since it's already baked in the constraints. 
+Making sure the input is what we want would be the smart contract's job. E.g: a smart contract that pays out the first person that solves a given (public) sudoku. This smart contract would need to check that the proof that participants send is verified against the given sudoku, not against a sudoku that the participant sent. For example, the sudoku with all zeros is trivial to solve. 
+
+
+
+

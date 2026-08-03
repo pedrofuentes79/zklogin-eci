@@ -1,4 +1,6 @@
 # Large cryptographic artifacts — reproducible via scripts/fetch-artifacts.sh
+# Bare *.ptau as well as ptau/: the class exercises keep their own powers-of-tau
+# alongside the circuit (class-exercises/03-circom/pot16_*.ptau, 120 MB total).
 *.ptau
 official/*.zkey
 build/
@@ -14,7 +16,7 @@ node_modules/
 *_cpp/
 verification_key.json
 
-# Python (the benchmarking harness in bench/)
+# Python (the bench harness, and the schnorr and kzg exercises)
 __pycache__/
 *.py[cod]
 .venv/
